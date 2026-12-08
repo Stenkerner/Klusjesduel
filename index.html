@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Klusjesduel</title>
+<meta name="description" content="Huishoud-app met puntensysteem: wie doet de meeste klusjes?">
+<meta name="theme-color" content="#FFD23F">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Klusjesduel">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap">
+<style>
+/*
+VOICE: speels broers-duel; vrolijk, maar in één oogopslag duidelijk.
+IDEA: een koelkast-takenbord vol dikke stickers, met een sportscorebord erboven.
+PICTURE: het scorebord met touwtrek-balk, en de stapel taakstickers zelf.
+COLOUR and TYPE: sponsgeel, zeepblauw (Sten), bladgroen (Mats), donkere inkt; Fredoka + Nunito.
+LAYOUT: één kolom van max. 560px, scorebord boven, kaarten eronder, vaste tabbalk onderaan.
+*/
+:root{
+  --sun:#FFD23F;--sun2:#FFEB99;--s:#2F6BFF;--s-soft:#DCE6FF;--m:#139A4F;--m-soft:#D6F5E2;
+  --o:#F28C00;--o-soft:#FFEBCF;--r:#E03131;--r-soft:#FFDCDC;--rr:#8B0E1A;--rr-soft:#F2C6CC;
+  --bg:#FFF4C7;--card:#fff;--ink:#1C1B2E;--mute:#5E5A73;--edge:#1C1B2E;--sh:#1C1B2E;--hair:rgba(28,27,46,.14);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#17182B;--card:#24264A;--ink:#F6F2E4;--mute:#B9B5CF;--edge:#4B4F85;--sh:#0A0B16;--hair:rgba(255,255,255,.12);
+    --sun2:#4A3F17;--s-soft:#22306A;--m-soft:#163F2A;
+    --o-soft:#4A3210;--r-soft:#4F1A1D;--rr:#B3202F;--rr-soft:#3A0C14;color-scheme:dark}
+}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,ui-rounded,"SF Pro Rounded",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.f{font-family:Fredoka,ui-rounded,"SF Pro Rounded",system-ui,sans-serif;font-weight:600;line-height:1.1;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--s);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+
+header.top{background:var(--sun);color:#1C1B2E;padding:calc(env(safe-area-inset-top) + 14px) 0 18px;border-bottom:3px solid #1C1B2E}
+.brand{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.brand h1{font-size:30px}
+.brand .date{font-weight:800;font-size:14px;opacity:.75}
+.duel{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;margin-top:14px}
+.pl{background:#fff;border:2.5px solid #1C1B2E;border-radius:18px;box-shadow:4px 4px 0 #1C1B2E;padding:10px 12px;display:flex;align-items:center;gap:10px}
+.pl.m{flex-direction:row-reverse;text-align:right}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-family:Fredoka,ui-rounded,sans-serif;font-weight:700;font-size:20px;flex:none;border:2.5px solid #1C1B2E}
+.s .av{background:var(--s)}.m .av{background:var(--m)}
+.pl .nm{font-weight:800;font-size:14px;line-height:1.2}
+.pl .pt{font-family:Fredoka,ui-rounded,sans-serif;font-weight:700;font-size:clamp(24px,8vw,32px);line-height:1;font-variant-numeric:tabular-nums}
+.vs{font-family:Fredoka,ui-rounded,sans-serif;font-weight:700;font-size:18px}
+.tug{height:16px;border:2.5px solid #1C1B2E;border-radius:99px;background:var(--m);overflow:hidden;margin-top:14px;position:relative}
+.tug i{display:block;height:100%;background:var(--s);width:50%;transition:width .6s cubic-bezier(.3,1.4,.5,1)}
+.tug::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2.5px;background:#1C1B2E;transform:translateX(-50%)}
+.cap{font-size:14px;font-weight:800;margin-top:8px;display:flex;justify-content:space-between;gap:10px}
+
+main{padding:6px 0 calc(100px + env(safe-area-inset-bottom))}
+.view[hidden]{display:none}
+h2{font-size:22px;margin:24px 0 12px;display:flex;align-items:center;gap:8px}
+.badge{font-family:Nunito,system-ui,sans-serif;font-size:13px;font-weight:800;background:var(--ink);color:var(--bg);border-radius:99px;padding:1px 10px;line-height:1.6}
+.cards{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.card{background:var(--card);border:2.5px solid var(--edge);border-radius:18px;box-shadow:4px 4px 0 var(--sh)}
+.task{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 12px 12px 12px;transition:opacity .25s}
+.ic{font-size:28px;width:50px;height:50px;display:grid;place-items:center;background:var(--sun2);border-radius:14px;line-height:1;flex:none}
+.ttl{font-weight:800;font-size:17px;line-height:1.25;overflow-wrap:anywhere}
+.meta{font-size:13px;color:var(--mute);font-weight:700;margin-top:3px}
+.meta b{color:var(--ink)}
+.warn{color:var(--r)}
+.task.u1{background:var(--o-soft);border-color:var(--o)}
+.task.u2{background:var(--r-soft);border-color:var(--r)}
+.task.u3{background:var(--rr-soft);border-color:var(--rr)}
+.due{display:inline-block;font-size:12px;font-weight:800;line-height:1.6;padding:0 8px;border-radius:99px;color:#fff;white-space:nowrap;margin-top:2px}
+.u1 .due{background:#B35F00}.u2 .due{background:#C92A2A}.u3 .due{background:#7A0C16}
+.task.ea{border-style:dashed;box-shadow:none}
+.skip{border:2px solid var(--mute);background:none;border-radius:99px;font-size:12px;font-weight:800;color:var(--mute);padding:0 10px;min-height:28px;margin-top:4px;vertical-align:middle}
+.bk{height:46px;border-radius:14px;border:2.5px solid var(--edge);background:var(--card);font-weight:800;font-size:14px;padding:0 12px}
+details.soon .cards{margin-top:12px}
+details.soon .tip{margin-top:2px}
+.sub{font-size:18px;margin:22px 0 10px;display:flex;align-items:center;gap:8px}
+.who{display:flex;gap:8px}
+.ck{width:46px;height:46px;border-radius:14px;border:2.5px solid var(--edge);background:var(--card);font-family:Fredoka,ui-rounded,sans-serif;font-weight:700;font-size:19px;display:grid;place-items:center;padding:0}
+.ck.s{color:var(--s)}.ck.m{color:var(--m)}
+.ck.s[aria-checked=true]{background:var(--s);color:#fff}
+.ck.m[aria-checked=true]{background:var(--m);color:#fff}
+.done{opacity:.5}
+.done .ttl{text-decoration:line-through;text-decoration-thickness:2.5px}
+.note{padding:16px;text-align:center;font-weight:700}
+.note .big{font-size:40px;line-height:1.2}
+.note p{margin:6px 0 12px;color:var(--mute)}
+.fact{display:flex;gap:12px;align-items:center;padding:12px 14px;margin-top:18px;background:var(--s-soft)}
+.fact .e{font-size:26px;line-height:1}
+.fact small{display:block;font-size:12px;font-weight:800;color:var(--mute)}
+.fact span{font-weight:700}
+
+details.soon{margin-top:24px}
+details.soon summary{font-family:Fredoka,ui-rounded,sans-serif;font-weight:600;font-size:20px;cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}
+details.soon summary::-webkit-details-marker{display:none}
+details.soon summary::after{content:"▾";font-size:16px;margin-left:auto;transition:transform .2s}
+details.soon[open] summary::after{transform:rotate(180deg)}
+.mini{list-style:none;margin:8px 0 0;padding:0}
+.mini li{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:2px dashed var(--hair);font-weight:700}
+.mini li .e{font-size:20px;width:28px;text-align:center}
+.mini li .w{margin-left:auto;color:var(--mute);font-size:14px;white-space:nowrap}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 18px;border-radius:16px;border:2.5px solid #1C1B2E;background:var(--sun);color:#1C1B2E;font-weight:800;font-size:16px;box-shadow:3px 3px 0 #1C1B2E;text-decoration:none}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #1C1B2E}
+.btn.ghost{background:var(--card);color:var(--ink);border-color:var(--edge);box-shadow:3px 3px 0 var(--sh)}
+.btn.danger{background:var(--r);color:#fff}
+.btn.wide{width:100%}
+.btns{display:grid;gap:12px}
+
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--card);border:2.5px solid var(--edge);border-radius:16px;padding:4px;gap:4px;margin-top:18px}
+.seg button{border:0;background:none;border-radius:11px;min-height:44px;font-weight:800}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.per{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 0}
+.per h2{margin:0;text-align:center;flex:1}
+.ib{width:46px;height:46px;border-radius:14px;border:2.5px solid var(--edge);background:var(--card);font-size:22px;font-weight:800;padding:0;flex:none}
+.ib:disabled{opacity:.3}
+.vsbig{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:8px}
+.sc{padding:16px 10px 14px;text-align:center;position:relative}
+.sc.s{background:var(--s-soft)}.sc.m{background:var(--m-soft)}
+.sc .av{margin:0 auto 6px;width:46px;height:46px}
+.sc .nm{font-weight:800}
+.sc .big{font-family:Fredoka,ui-rounded,sans-serif;font-weight:700;font-size:clamp(38px,12vw,54px);line-height:1;font-variant-numeric:tabular-nums}
+.sc .lbl{font-size:13px;font-weight:700;color:var(--mute)}
+.crown{position:absolute;top:-16px;right:8px;font-size:28px;transform:rotate(14deg)}
+.lead{text-align:center;font-weight:800;margin:12px 0 0;font-size:17px}
+.box{padding:6px 14px}
+table.t{width:100%;border-collapse:collapse}
+.t th{font-size:13px;color:var(--mute);text-align:left;padding:10px 4px 6px;font-weight:800}
+.t td{padding:10px 4px;border-top:2px dashed var(--hair);font-weight:700}
+.t .n{text-align:right;width:54px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.t th.n{text-align:right}
+.hi.s{color:var(--s);font-weight:800}.hi.m{color:var(--m);font-weight:800}
+.t .w{width:40px;text-align:center}
+.facts{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.facts li{display:flex;gap:12px;align-items:center;padding:12px 14px;font-weight:700}
+.facts .e{font-size:24px;line-height:1}
+.muted{color:var(--mute);font-weight:700}
+
+.trow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;width:100%;text-align:left;border:2.5px solid var(--edge);background:var(--card);border-radius:18px;box-shadow:4px 4px 0 var(--sh)}
+.pen{font-size:15px;font-weight:800;color:var(--mute)}
+.tip{font-size:14px;color:var(--mute);font-weight:700;margin:14px 2px 0}
+
+.steps{margin:0;padding:0 0 0 22px;font-weight:700}
+.steps li{margin:6px 0}
+textarea.in{min-height:110px;resize:vertical;font-size:14px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.msg{font-weight:800;margin:12px 0 0;min-height:1.5em}
+.msg.bad{color:var(--r)}
+.stat{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:2px dashed var(--hair);font-weight:700}
+.stat:first-child{border-top:0}
+
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:2.5px solid var(--edge);padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:10}
+nav.tabs .in2{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;border-radius:14px;color:var(--mute);text-decoration:none;font-weight:800;font-size:12px}
+nav.tabs a[aria-current=page]{background:var(--sun);color:#1C1B2E}
+nav.tabs svg{width:24px;height:24px}
+
+.sheet-bg{position:fixed;inset:0;background:rgba(20,18,40,.55);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.sheet{background:var(--bg);width:100%;max-width:560px;max-height:92vh;max-height:92dvh;overflow:auto;border-radius:24px 24px 0 0;border:2.5px solid var(--edge);border-bottom:0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+@media (min-width:600px){.sheet-bg{align-items:center}.sheet{border-radius:24px;border-bottom:2.5px solid var(--edge)}}
+.l{display:block;font-weight:800;margin:18px 0 8px}
+.in{width:100%;font:inherit;font-size:16px;padding:11px 14px;border-radius:14px;border:2.5px solid var(--edge);background:var(--card);color:var(--ink);min-height:48px}
+.in.sm{width:96px;text-align:center}
+.emo{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px}
+.emo button{height:46px;border-radius:12px;border:2.5px solid transparent;background:var(--card);font-size:22px;padding:0}
+.emo button[aria-checked=true]{border-color:var(--ink);background:var(--sun2)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:8px 14px;border-radius:99px;border:2.5px solid var(--edge);background:var(--card);font-weight:800}
+.chip[aria-checked=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row2{display:flex;gap:10px;align-items:center;margin-top:10px;font-weight:700;flex-wrap:wrap}
+.acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:22px}
+.err{color:var(--r);font-weight:800;margin:12px 0 0;min-height:1.4em}
+
+.pl .tr{font-size:13px;font-weight:800;margin-left:2px}
+.seg.two{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0;margin-bottom:12px}
+.seg button[data-bp=S][aria-pressed=true]{background:var(--s);color:#fff}
+.seg button[data-bp=M][aria-pressed=true]{background:var(--m);color:#fff}
+.shelf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.shelf .card{padding:14px 12px}
+.shelf h3{font-size:18px;display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.shelf h3 .av{width:30px;height:30px;font-size:15px}
+.cups{display:flex;flex-wrap:wrap;gap:6px 4px}
+.cup{display:flex;flex-direction:column;align-items:center;width:54px;font-size:12px;font-weight:800;color:var(--mute);text-align:center;line-height:1.2}
+.cup .e{font-size:30px;line-height:1.15}
+.cup.y{width:100%;flex-direction:row;gap:8px;font-size:14px;color:var(--ink);margin-bottom:4px}
+.cup.y .e{font-size:38px}
+.empty{font-size:14px;color:var(--mute);font-weight:700}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.bdg{display:flex;gap:8px;align-items:center;padding:10px 8px}
+.bdg .e{font-size:22px;width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:var(--sun2);flex:none}
+.bdg b{display:block;font-size:14px;line-height:1.2;overflow-wrap:anywhere}
+.bdg small{display:block;font-size:12px;color:var(--mute);font-weight:700;line-height:1.3}
+.bdg.off{opacity:.5;box-shadow:none}
+.bdg.off .e{filter:grayscale(1);background:var(--hair)}
+.yrbtn{display:flex;align-items:center;gap:12px;padding:14px;width:100%;text-align:left;font-weight:800;font-size:17px}
+.yrbtn .e{font-size:30px}
+.banner{display:flex;align-items:center;gap:12px;padding:14px;margin-top:18px;width:100%;text-align:left;background:var(--sun);color:#1C1B2E;font-weight:800;font-size:16px;border-color:#1C1B2E}
+.banner .e{font-size:30px}
+.yo{position:fixed;inset:0;z-index:80;overflow:auto;background:#1C1B2E;color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 28px)}
+.yo .in3{max-width:560px;margin:0 auto;display:grid;gap:14px}
+.yo .bar{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.yo .bar h2{margin:0;color:#FFD23F;font-size:26px}
+.yo .slide{border-radius:24px;padding:22px 20px;border:3px solid #000;box-shadow:5px 5px 0 #000;color:#1C1B2E;background:#fff}
+.yo .slide h3{font-family:Nunito,system-ui,sans-serif;font-size:15px;font-weight:800;opacity:.8;margin-bottom:6px}
+.yo .huge{font-family:Fredoka,ui-rounded,sans-serif;font-weight:700;font-size:clamp(38px,12vw,60px);line-height:1.05}
+.yo .slide p{margin:8px 0 0;font-weight:700;font-size:17px}
+.yo .c1{background:#FFD23F}.yo .c2{background:#2F6BFF;color:#fff}.yo .c3{background:#139A4F;color:#fff}
+.yo .emos{font-size:28px;letter-spacing:4px;margin-top:6px;overflow-wrap:anywhere}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;font-weight:800;z-index:60;width:max-content;max-width:calc(100vw - 32px);text-align:center}
+.toast[hidden]{display:none}
+.cf{position:fixed;width:8px;height:12px;border-radius:2px;pointer-events:none;z-index:70;animation:cf .9s ease-out forwards}
+@keyframes cf{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+.plus{position:fixed;font-family:Fredoka,ui-rounded,sans-serif;font-weight:700;font-size:24px;pointer-events:none;z-index:71;animation:up .9s ease-out forwards;text-shadow:0 2px 0 var(--card)}
+@keyframes up{to{transform:translateY(-48px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.cf{display:none}.plus{animation-duration:1ms}.tug i{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><h1 id="hTitle">Klusjesduel</h1><span class="date" id="hDate"></span></div>
+    <div id="duelBox">
+      <div class="duel">
+        <div class="pl s"><span class="av">S</span><div><div class="nm">Sten<span class="tr" id="hTS"></span></div><div class="pt" id="hS">0</div></div></div>
+        <div class="vs">vs</div>
+        <div class="pl m"><span class="av">M</span><div><div class="nm"><span class="tr" id="hTM"></span>Mats</div><div class="pt" id="hM">0</div></div></div>
+      </div>
+      <div class="tug" aria-hidden="true"><i id="hTug"></i></div>
+      <div class="cap"><span id="hMonth">Stand deze maand</span><span id="hLead"></span></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="view" id="v-home">
+    <div id="yearBanner"></div>
+    <h2>Vandaag <span class="badge" id="todoN">0 te gaan</span></h2>
+    <ul class="cards" id="todo"></ul>
+    <div id="homeNote"></div>
+    <div id="onceBox"></div>
+    <details class="soon" id="earlyD" hidden><summary>Kan al eerder <span class="badge" id="earlyN">0</span></summary><p class="tip">Doe je een klus vóór de deadline, dan krijg je 50% van de punten.</p><ul class="cards" id="early"></ul></details>
+    <details class="soon" id="needD" hidden><summary>Als het nodig is <span class="badge" id="needN">0</span></summary><p class="tip">Geen deadline. Je krijgt punten elke keer dat je het doet (1× per dag per persoon).</p><ul class="cards" id="need"></ul></details>
+    <details class="soon" id="soonBox" hidden><summary>Komt eraan <span class="badge" id="soonN">0</span></summary><ul class="mini" id="soon"></ul></details>
+    <div id="fact"></div>
+  </section>
+
+  <section class="view" id="v-scores" hidden>
+    <div class="seg" role="group" aria-label="Periode">
+      <button data-mode="m" aria-pressed="true">Maand</button>
+      <button data-mode="y" aria-pressed="false">Jaar</button>
+      <button data-mode="a" aria-pressed="false">Altijd</button>
+    </div>
+    <div class="per">
+      <button class="ib" id="perPrev" aria-label="Vorige periode">‹</button>
+      <h2 id="perLbl"></h2>
+      <button class="ib" id="perNext" aria-label="Volgende periode">›</button>
+    </div>
+    <div class="vsbig" id="vsBig"></div>
+    <div class="tug" aria-hidden="true"><i id="sTug"></i></div>
+    <p class="lead" id="sLead"></p>
+    <div id="monthsBox"></div>
+    <h2>Wie deed wat</h2>
+    <div id="whoBox"></div>
+    <h2>Laatst gedaan</h2>
+    <div id="recentBox"></div>
+    <h2>Weetjes</h2>
+    <ul class="facts" id="factList"></ul>
+  </section>
+
+  <section class="view" id="v-prijzen" hidden>
+    <h2>Prijzenkast</h2>
+    <div class="shelf" id="shelf"></div>
+    <p class="tip" id="shelfNote"></p>
+    <h2>Jaaroverzicht</h2>
+    <div class="cards" id="yearBox"></div>
+    <h2>Badges</h2>
+    <div class="seg two" role="group" aria-label="Badges van">
+      <button data-bp="S" aria-pressed="true">Sten</button>
+      <button data-bp="M" aria-pressed="false">Mats</button>
+    </div>
+    <div class="badges" id="badgeGrid"></div>
+  </section>
+
+  <section class="view" id="v-taken" hidden>
+    <div style="margin-top:20px"><button class="btn wide" id="addBtn">+ Nieuwe taak</button></div>
+    <h2>Alle taken <span class="badge" id="taskN">0</span></h2>
+    <div id="taskList"></div>
+    <div id="starterBox" style="margin-top:18px"></div>
+    <p class="tip">Tip: maak nieuwe taken op één telefoon en synchroniseer daarna. Zo krijgen jullie geen dubbele taken.</p>
+  </section>
+
+  <section class="view" id="v-sync" hidden>
+    <h2>Zo synchroniseer je</h2>
+    <div class="card box" style="padding:14px 16px">
+      <ol class="steps">
+        <li>Telefoon 1 tikt op <b>Deel mijn gegevens</b> en stuurt het bestand naar de ander (bijv. via WhatsApp).</li>
+        <li>Telefoon 2 tikt op <b>Bestand importeren</b>. Alles wordt samengevoegd; er gaat niks verloren.</li>
+        <li>Daarna andersom. Nu hebben jullie allebei precies dezelfde stand!</li>
+      </ol>
+    </div>
+    <h2>Versturen</h2>
+    <div class="btns">
+      <button class="btn wide" id="shareBtn">Deel mijn gegevens</button>
+      <button class="btn ghost wide" id="copyBtn">Kopieer als tekst</button>
+    </div>
+    <textarea class="in" id="copyOut" readonly hidden aria-label="Exporttekst" style="margin-top:12px"></textarea>
+    <h2>Ontvangen</h2>
+    <div class="btns">
+      <label class="btn wide" for="fileIn">Bestand importeren</label>
+      <input type="file" id="fileIn" accept=".txt,.json,text/plain,application/json" hidden>
+    </div>
+    <label class="l" for="pasteIn">Of plak hier de tekst die je kreeg:</label>
+    <textarea class="in" id="pasteIn" placeholder="Plak hier…"></textarea>
+    <div style="margin-top:12px"><button class="btn ghost wide" id="pasteBtn">Tekst importeren</button></div>
+    <p class="msg" id="syncMsg" role="status"></p>
+    <h2>Op deze telefoon</h2>
+    <div class="card box" id="syncStats"></div>
+    <p class="tip">Een exportbestand is ook meteen een back-up. Stuur er af en toe eentje naar jezelf.</p>
+  </section>
+</main>
+
+<nav class="tabs" aria-label="Menu">
+  <div class="in2">
+    <a href="#home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M3.5 6l1.4 1.4L7.5 4.8M3.5 12l1.4 1.4 2.6-2.6M3.5 18l1.4 1.4 2.6-2.6"/></svg>Vandaag</a>
+    <a href="#scores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M10 17h4"/></svg>Scores</a>
+    <a href="#prijzen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="15" r="5"/><path d="M9 10.6 6.5 3h4l1.5 4 1.5-4h4L15 10.6"/></svg>Prijzen</a>
+    <a href="#taken"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>Taken</a>
+    <a href="#sync"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8 8 0 0 1 14.5-3.5L20 8M20 4v4h-4"/><path d="M20 14a8 8 0 0 1-14.5 3.5L4 16M4 20v-4h4"/></svg>Sync</a>
+  </div>
+</nav>
+
+<div class="toast" id="toast" role="status" hidden></div>
+<div id="sheetHost"></div>
+<div id="yoHost"></div>
+
+<script>
+{
+const NAMES={S:'Sten',M:'Mats'};
+const P=['S','M'];
+const KEY='klusjesduel.v1';
+const EMOJIS=['🍽️','🫧','🍳','🧽','🚰','🗑️','♻️','🧹','🪣','🪶','🌀','🧺','🧼','👕','🛏️','🛁','🚿','🚽','🪥','🚻','🪞','🪟','🪴','🪝','🛋️','🪑','🚪','🦶','🧸','🐱','🐈','🐾','🧻','🛒','🥤','🍾','📰','🔥','🌡️','⚙️','🧱','🖌️','🔧','🌿','✨','📦','🍴','⭐'];
+const PTS=[5,10,15,20,25,30,50];
+const EVERY=[[1,'Elke dag'],[2,'Om de dag'],[3,'Elke 3 dagen'],[7,'Elke week'],[14,'Om de week'],[30,'Elke maand'],[61,'Elke 2 maanden'],[91,'Elke 3 maanden'],[122,'Elke 4 maanden'],[183,'Elk half jaar']];
+// Soorten taken: vast ritme met deadline, zonder deadline (punten per keer), of één keer.
+const KINDS=[['rep','Vast ritme'],['need','Als het nodig is'],['once','Eenmalig']];
+const KINDTIP={rep:'Komt terug volgens een vast ritme, met een deadline.',need:'Staat altijd klaar, zonder deadline. Je krijgt punten elke keer dat je hem doet (1× per dag per persoon).',once:'Staat op het beginscherm tot iemand hem doet. Daarna is hij voorgoed klaar.'};
+const ONCE_D='2000-01-01'; // vaste "datum" voor het afvinkrecord van een eenmalige taak
+// Onze vaste takenlijst. [id, icoon, naam, punten, soort, elke x dagen, dagen eerder, eerste deadline = startdag + x]
+const STARTER=[
+  ['k-vaatwasser','🫧','Vaatwasser uitruimen',5,'rep',2,1,0],
+  ['k-pannen','🍳','Pannen afwassen',10,'rep',1,0,0],
+  ['k-kattenbak','🐱','Kattenbak verschonen',5,'rep',2,1,1],
+  ['k-gootsteen','🚰','Gootsteen schoonmaken en putje legen',5,'rep',3,1,1],
+  ['k-afvalzakken','♻️','Afvalzakken naar de container',5,'rep',3,1,2],
+  ['k-prullenbakken','🗑️','Prullenbakken legen',5,'rep',7,2,2],
+  ['k-doeken','🧺','Handdoek, theedoek en vaatdoeken vervangen',5,'rep',7,2,3],
+  ['k-tafel','🪑','Tafel opruimen en afnemen',5,'rep',7,2,4],
+  ['k-stofzuigen','🧹','Stofzuigen',15,'rep',7,2,5],
+  ['k-stofzuiger','🌀','Stofzuiger leegmaken',5,'rep',30,7,10],
+  ['k-statiegeld','🥤','Statiegeld wegbrengen',15,'rep',30,7,11],
+  ['k-vensterbanken','🪴','Vensterbanken afnemen',10,'rep',30,7,13],
+  ['k-glas','🍾','Glas wegbrengen',15,'rep',30,7,15],
+  ['k-speeltjes','🧸','Speeltjes van Lou onder de meubels vandaan',5,'rep',30,7,17],
+  ['k-papier','📰','Papier wegbrengen',15,'rep',30,7,19],
+  ['k-dweilen','🪣','Dweilen',20,'rep',61,7,6],
+  ['k-louharen','🐈','Lou-haren onder de stoelen weghalen',10,'rep',61,7,16],
+  ['k-stof','🪶','Stof afnemen',10,'rep',91,7,22],
+  ['k-deurmat','🚪','Deurmat uitkloppen',5,'rep',91,7,24],
+  ['k-meubels','🛋️','Onder de meubels schoonmaken',25,'rep',91,7,33],
+  ['k-spiegels','🪞','Spiegels schoonmaken (douche en gang)',10,'rep',122,7,40],
+  ['k-ramen','🪟','Ramen schoonmaken',25,'rep',183,7,0],
+  ['k-balkons','🌿','Balkons opruimen',30,'rep',183,7,100],
+  ['k-keukenkastjes','🧽','Vlekken van de keukenkastjes halen',10,'rep',61,7,20],
+  ['k-oven','🔥','Oven schoonmaken',20,'rep',122,7,36],
+  ['k-doucheputje','🚿','Doucheputje leeghalen en in de prullenbak',10,'rep',14,2,3],
+  ['k-toilet','🚽','Toilet schoonmaken',10,'rep',30,7,7],
+  ['k-wastafel-bad','🪥','Wastafel badkamer schoonmaken',5,'rep',30,7,8],
+  ['k-wastafel-wc','🚻','Wastafel toilet schoonmaken',5,'rep',30,7,9],
+  ['k-douche','🛁','Douche schoonmaken (glas, voegen, kit en kraan)',25,'rep',61,7,14],
+  ['k-douchematten','🦶','Douchematten uitkloppen',5,'rep',91,7,26],
+  ['k-wasmachine','🌡️','Wasmachine leeg draaien op 60-90 graden',5,'rep',91,7,28],
+  ['k-filter','⚙️','Filter van de wasmachine schoonmaken',15,'rep',122,7,45],
+  ['k-wcpapier','🧻','Toiletpapier kopen',10,'need'],
+  ['k-keukenrol','🛒','Keukenrol kopen',5,'need'],
+  ['k-kattengrind','🐾','Kattengrind kopen',10,'need'],
+  ['k-was-draaien','🧼','Gedeelde was draaien',5,'need'],
+  ['k-was-vouwen','👕','Gedeelde was ophangen/opvouwen',10,'need'],
+  ['k-plinten','🧱','Alle plakplinten testen en kitten',30,'once'],
+  ['k-planthaakjes','🪝','Planthaakjes ophangen aan de gordijnroede',15,'once'],
+  ['k-verf','🖌️','Beschadigingen vloer en plinten bijwerken (bruine verf)',30,'once']
+];
+const MONTHS=['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
+const MON3=['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
+const DAYS=['zondag','maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag'];
+const DAY2=['zo','ma','di','wo','do','vr','za'];
+const EARLYOPT=[[0,'Nee'],[1,'1 dag eerder'],[2,'2 dagen eerder'],[7,'1 week eerder']];
+const eaLabel=n=>n===7?'1 week':n===1?'1 dag':n+' dagen';
+// Kleur van een open taak: dag van de deadline + dag erna oranje, t/m een week te laat rood, daarna donkerrood.
+const ORANGE_TOT=1,ROOD_TOT=7;
+const urg=a=>a<=ORANGE_TOT?'u1':a<=ROOD_TOT?'u2':'u3';
+const ageLabel=a=>a===0?'deadline vandaag':a===1?'1 dag te laat':a+' dagen te laat';
+// [id, icoon, naam, uitleg, soort, doel]  soort: n=klusjes p=punten s=dagen op rij d=klusjes op één dag e=eerder gedaan x=vóór 8:00 y=na 22:00 w=maand gewonnen
+const BADGES=[
+  ['first','🌱','Eerste klusje','Je eerste klus gedaan','n',1],
+  ['n10','🧽','Lekker bezig','10 klusjes gedaan','n',10],
+  ['n50','🧹','Poetsprof','50 klusjes gedaan','n',50],
+  ['n100','🏠','Huisheld','100 klusjes gedaan','n',100],
+  ['n250','🦸','Superheld','250 klusjes gedaan','n',250],
+  ['n500','👑','Klusjeskoning','500 klusjes gedaan','n',500],
+  ['p100','💰','Spaarpot','100 punten verdiend','p',100],
+  ['p500','💎','Diamant','500 punten verdiend','p',500],
+  ['p1000','🚀','Raket','1000 punten verdiend','p',1000],
+  ['p2500','🌟','Legende','2500 punten verdiend','p',2500],
+  ['s3','🔥','Op dreef','3 dagen op rij een klus','s',3],
+  ['s7','⚡','Week vol','7 dagen op rij een klus','s',7],
+  ['s30','🌋','Onstopbaar','30 dagen op rij een klus','s',30],
+  ['d5','💪','Topdag','5 klusjes op één dag','d',5],
+  ['e5','⏰','Bijtijds','5 klusjes eerder gedaan','e',5],
+  ['early','🐓','Vroege vogel','Een klus vóór 8:00','x',1],
+  ['night','🦉','Nachtuil','Een klus na 22:00','y',1],
+  ['mwin','🏆','Maandkampioen','Een maand gewonnen','w',1]
+];
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Titel veilig tonen, met een afbreekpunt na een schuine streep ("ophangen/opvouwen" breekt dan netjes af).
+const escT=s=>esc(s).replace(/\//g,'/<wbr>');
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const dayOfMs=ms=>ymd(new Date(ms));
+const dn=s=>{const a=s.split('-').map(Number);return Math.round(Date.UTC(a[0],a[1]-1,a[2])/864e5)};
+const ds=n=>{const d=new Date(n*864e5);return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())};
+const today=()=>ymd(new Date());
+const nl=n=>n.toLocaleString('nl-NL');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const everyLabel=e=>{const f=EVERY.find(x=>x[0]===e);return f?f[1].toLowerCase():'elke '+e+' dagen'};
+const fmtDay=(n,T)=>{const x=n-T;if(x===0)return 'vandaag';if(x===1)return 'morgen';const d=new Date(n*864e5);return DAY2[d.getUTCDay()]+' '+d.getUTCDate()+' '+MON3[d.getUTCMonth()]};
+
+/* ---------- opslag ---------- */
+function load(){
+  try{const raw=localStorage.getItem(KEY);if(raw){const d=JSON.parse(raw);if(d&&d.tasks&&d.done)return d}}catch(e){}
+  return {tasks:{},done:{},lastSync:null};
+}
+let S=load();
+for(const r of Object.values(S.done))if(!Array.isArray(r.X))r.X=[0,0]; // X = "niet nodig" (overgeslagen)
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(S))}
+  catch(e){toast('Let op: opslaan lukt niet op dit apparaat')}
+  packed=null;
+}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+
+/* ---------- taken & planning ---------- */
+const liveTasks=()=>Object.values(S.tasks).filter(t=>!t.del);
+function occ(t,T){
+  const s0=dn(t.start),E=t.every;
+  if(T<s0)return {active:false,next:s0};
+  const due=s0+Math.floor((T-s0)/E)*E;
+  return {active:true,due,end:due+E-1,next:due+E,key:t.id+'|'+ds(due)};
+}
+const kindOf=t=>t.kind==='need'||t.kind==='once'?t.kind:'rep';
+const isOn=r=>!!r&&(r.S[0]===1||r.M[0]===1);
+// Afgehandeld = gedaan door iemand, of "niet nodig" gemarkeerd.
+const isRes=r=>isOn(r)||(!!r&&!!r.X&&r.X[0]===1);
+const lastOn=r=>Math.max(r.S[0]?r.S[1]:0,r.M[0]?r.M[1]:0);
+const lastRes=r=>Math.max(lastOn(r),r.X&&r.X[0]?r.X[1]:0);
+const earlyDays=t=>Math.max(0,Math.min(t.early||0,t.every-1));
+// Per taak: de deadlines (als dagnummer) die zijn afgehandeld.
+function doneMap(){
+  const m={};
+  for(const r of Object.values(S.done))if(isRes(r))(m[r.t]||(m[r.t]=[])).push(dn(r.d));
+  return m;
+}
+// Per taak: wie hem het laatst deed en wanneer.
+function lastDone(){
+  const m={};
+  for(const r of Object.values(S.done))for(const p of P){const f=r[p];if(f[0]&&(!m[r.t]||f[1]>m[r.t].u))m[r.t]={u:f[1],p}}
+  return m;
+}
+const agoLabel=(u,T)=>{const x=T-dn(dayOfMs(u));return x<=0?'vandaag':x===1?'gisteren':x+' dagen geleden'};
+// De eerste deadline die nog niet gedaan is: daarvandaan telt "te laat".
+function firstOpen(t,o,dm){
+  const s0=dn(t.start);let prev=null;
+  for(const d of dm[t.id]||[])if(d<o.due&&(prev===null||d>prev))prev=d;
+  return Math.min(o.due,prev===null?s0:Math.max(s0,prev+t.every));
+}
+
+function toggle(btn){
+  const key=btn.dataset.k,p=btn.dataset.p;
+  const i=key.lastIndexOf('|'),tid=key.slice(0,i),d=key.slice(i+1);
+  const t=S.tasks[tid];if(!t)return;
+  let r=S.done[key];
+  if(!r){r={t:tid,d,p:t.pts,S:[0,0],M:[0,0],X:[0,0]};S.done[key]=r}
+  const on=r[p][0]?0:1;
+  const before=on?badgeState(p).got:null;
+  if(on&&!isOn(r))r.p=btn.dataset.half==='1'?Math.round(t.pts/2):t.pts;
+  r[p]=[on,Date.now()];
+  if(on&&r.X[0])r.X=[0,Date.now()];
+  if(on){burst(btn,p,r.p);try{navigator.vibrate&&navigator.vibrate(18)}catch(e){}}
+  save();render();
+  if(on){
+    const g=badgeState(p).got,nw=BADGES.filter(b=>g[b[0]]&&!before[b[0]]);
+    if(nw.length)setTimeout(()=>toast('🏅 Nieuwe badge voor '+NAMES[p]+': '+nw.map(b=>b[2]).join(', ')+'!',4000),350);
+  }
+}
+// "Niet nodig": deze deadline is afgehandeld zonder punten, dus de taak wordt niet rood.
+function toggleSkip(key){
+  const i=key.lastIndexOf('|'),tid=key.slice(0,i),d=key.slice(i+1),t=S.tasks[tid];if(!t)return;
+  let r=S.done[key];
+  if(!r){r={t:tid,d,p:t.pts,S:[0,0],M:[0,0],X:[0,0]};S.done[key]=r}
+  const on=r.X[0]?0:1;r.X=[on,Date.now()];
+  save();render();
+  toast(on?'Overgeslagen: geen punten, maar ook geen rode kaart.':'Teruggezet');
+}
+
+/* ---------- tellen ---------- */
+function tally(test){
+  const r={S:{pts:0,n:0},M:{pts:0,n:0},task:{}};
+  for(const rec of Object.values(S.done))for(const p of P){
+    const f=rec[p];if(!f[0]||!test(dayOfMs(f[1])))continue;
+    r[p].pts+=rec.p;r[p].n++;
+    const x=r.task[rec.t]||(r.task[rec.t]={S:0,M:0});x[p]++;
+  }
+  return r;
+}
+function allChecks(){
+  const out=[];
+  for(const rec of Object.values(S.done))for(const p of P)if(rec[p][0])out.push({p,t:rec.t,pts:rec.p,u:rec[p][1]});
+  return out;
+}
+const leadText=(a,b,none)=>a===b?(a===0?none:'Gelijkspel!'):(a>b?NAMES.S:NAMES.M)+' staat '+nl(Math.abs(a-b))+' voor';
+
+function facts(){
+  const out=[],ch=allChecks();
+  if(!ch.length)return out;
+  const all=tally(()=>true);
+  out.push(['🤝','Samen al '+nl(ch.length)+(ch.length===1?' klusje':' klusjes')+' gedaan, goed voor '+nl(all.S.pts+all.M.pts)+' punten.']);
+  let best=null,champ=null;
+  for(const id in all.task){
+    const x=all.task[id],c=x.S+x.M,g=Math.abs(x.S-x.M);
+    if(!best||c>best.c)best={id,c};
+    if(g>=2&&(!champ||g>champ.g))champ={id,g,p:x.S>x.M?'S':'M',c:Math.max(x.S,x.M)};
+  }
+  const tt=id=>S.tasks[id]||{title:'Een klus',icon:'⭐'};
+  if(best&&best.c>1)out.push([tt(best.id).icon,'“'+tt(best.id).title+'” is het vaakst gedaan: '+best.c+' keer.']);
+  if(champ)out.push(['🏅',NAMES[champ.p]+' is kampioen “'+tt(champ.id).title+'”: '+champ.c+' keer.']);
+  const wd=[0,0,0,0,0,0,0];for(const c of ch)wd[new Date(c.u).getDay()]++;
+  if(ch.length>=5)out.push(['📅','De drukste klusjesdag is '+DAYS[wd.indexOf(Math.max(...wd))]+'.']);
+  let st=null;
+  for(const p of P){
+    const days=[...new Set(ch.filter(c=>c.p===p).map(c=>dn(dayOfMs(c.u))))].sort((a,b)=>a-b);
+    let run=0,bestRun=0;for(let i=0;i<days.length;i++){run=(i&&days[i]===days[i-1]+1)?run+1:1;bestRun=Math.max(bestRun,run)}
+    if(bestRun>=2&&(!st||bestRun>st.n))st={p,n:bestRun};
+  }
+  if(st)out.push(['🔥','Langste reeks: '+NAMES[st.p]+' deed '+st.n+' dagen op rij minstens één klus.']);
+  const mon={},nowYm=today().slice(0,7);
+  for(const c of ch){const ym=dayOfMs(c.u).slice(0,7);if(ym===nowYm)continue;const m=mon[ym]||(mon[ym]={S:0,M:0});m[c.p]+=c.pts}
+  const wins={S:0,M:0};for(const ym in mon){const m=mon[ym];if(m.S!==m.M)wins[m.S>m.M?'S':'M']++}
+  if(wins.S+wins.M)out.push(['🏆','Maanden gewonnen: Sten '+wins.S+', Mats '+wins.M+'.']);
+  let early=null;for(const c of ch){const d=new Date(c.u),mins=d.getHours()*60+d.getMinutes();if(!early||mins<early.mins)early={mins,p:c.p}}
+  if(early&&ch.length>=3)out.push(['🐓','Vroegste klus ooit: '+NAMES[early.p]+' om '+pad(Math.floor(early.mins/60))+':'+pad(early.mins%60)+'.']);
+  return out;
+}
+
+/* ---------- prijzen ---------- */
+function monthTotals(){
+  const m={};
+  for(const c of allChecks()){const ym=dayOfMs(c.u).slice(0,7),x=m[ym]||(m[ym]={S:0,M:0});x[c.p]+=c.pts}
+  return m;
+}
+// Afgelopen maanden en jaren: de winnaar krijgt een medaille (maand) of beker (jaar). Gelijkspel = geen prijs.
+function trophies(){
+  const nowYm=today().slice(0,7),nowY=nowYm.slice(0,4),mt=monthTotals(),yt={},out={S:[],M:[]};
+  for(const ym of Object.keys(mt).sort()){
+    const x=mt[ym],y=ym.slice(0,4),Y=yt[y]||(yt[y]={S:0,M:0});Y.S+=x.S;Y.M+=x.M;
+    if(ym<nowYm&&x.S!==x.M)out[x.S>x.M?'S':'M'].push({type:'m',ym});
+  }
+  for(const y of Object.keys(yt).sort()){const Y=yt[y];if(y<nowY&&Y.S!==Y.M)out[Y.S>Y.M?'S':'M'].push({type:'y',y})}
+  return out;
+}
+// Welke badges iemand heeft (met datum) en hoe ver hij is met de rest.
+function badgeState(p){
+  const ch=[];
+  for(const rec of Object.values(S.done)){const f=rec[p];if(f[0])ch.push({u:f[1],pts:rec.p,early:dayOfMs(f[1])<rec.d})}
+  ch.sort((a,b)=>a.u-b.u);
+  const got={},hit=(id,u)=>{if(!got[id])got[id]=u};
+  let n=0,pts=0,run=0,best=0,inDay=0,bestDay=0,e=0,last=null;
+  for(const c of ch){
+    n++;pts+=c.pts;if(c.early)e++;
+    const d=dn(dayOfMs(c.u));
+    if(last===null||d>last+1){run=1;inDay=1}else if(d===last+1){run++;inDay=1}else inDay++;
+    last=d;best=Math.max(best,run);bestDay=Math.max(bestDay,inDay);
+    const h=new Date(c.u).getHours();
+    for(const [id,,,,k,v] of BADGES){
+      if((k==='n'&&n>=v)||(k==='p'&&pts>=v)||(k==='s'&&run>=v)||(k==='d'&&inDay>=v)||(k==='e'&&e>=v)||(k==='x'&&h<8)||(k==='y'&&h>=22))hit(id,c.u);
+    }
+  }
+  const mw=trophies()[p].filter(x=>x.type==='m');
+  if(mw.length){const a=mw[0].ym.split('-').map(Number);hit('mwin',new Date(a[0],a[1],1).getTime())}
+  return {got,prog:{n,p:pts,s:best,d:bestDay,e,w:mw.length}};
+}
+const yearOpen=y=>{const n=new Date();return +y<n.getFullYear()||(+y===n.getFullYear()&&n.getMonth()===11&&n.getDate()===31)};
+const yearHasData=y=>allChecks().some(c=>dayOfMs(c.u).startsWith(y+'-'));
+function yearData(y){
+  const pre=y+'-',ch=allChecks().filter(c=>dayOfMs(c.u).startsWith(pre));
+  if(!ch.length)return null;
+  const tl=tally(d=>d.startsWith(pre)),mt=monthTotals(),wins={S:0,M:0};let busy=null;
+  for(let m=1;m<=12;m++){const x=mt[y+'-'+pad(m)];if(!x)continue;if(x.S!==x.M)wins[x.S>x.M?'S':'M']++;if(!busy||x.S+x.M>busy.tot)busy={m:m-1,tot:x.S+x.M}}
+  const fav={};
+  for(const p of P){let b=null;for(const id in tl.task){const c=tl.task[id][p];if(c&&(!b||c>b.c))b={id,c}}fav[p]=b}
+  const dp={};for(const c of ch){const k=c.p+dayOfMs(c.u);dp[k]=(dp[k]||0)+c.pts}
+  let bd=null;for(const k in dp)if(!bd||dp[k]>bd.pts)bd={p:k[0],day:k.slice(1),pts:dp[k]};
+  let st=null;
+  for(const p of P){
+    const days=[...new Set(ch.filter(c=>c.p===p).map(c=>dn(dayOfMs(c.u))))].sort((a,b)=>a-b);
+    let run=0,best=0;for(let i=0;i<days.length;i++){run=(i&&days[i]===days[i-1]+1)?run+1:1;best=Math.max(best,run)}
+    if(best&&(!st||best>st.n))st={p,n:best};
+  }
+  const bad={};for(const p of P){const g=badgeState(p).got;bad[p]=BADGES.filter(b=>g[b[0]]&&new Date(g[b[0]]).getFullYear()===+y).map(b=>b[1])}
+  return {n:ch.length,tl,wins,busy,fav,bd,st,bad};
+}
+function openYear(y){
+  const d=yearData(y);if(!d)return toast('Geen klusjes gevonden in '+y);
+  const tt=id=>S.tasks[id]||{title:'Een klus',icon:'⭐'};
+  const pp=p=>{const f=d.fav[p];return '<div class="slide '+(p==='S'?'c2':'c3')+'"><h3>'+NAMES[p]+'</h3><div class="huge">'+nl(d.tl[p].pts)+' punten</div><p>'+d.tl[p].n+(d.tl[p].n===1?' klusje':' klusjes')+' gedaan.'+(f?' Favoriete klus: '+esc(tt(f.id).icon)+' '+esc(tt(f.id).title)+' ('+f.c+'×).':'')+'</p></div>'};
+  const W=d.tl.S.pts===d.tl.M.pts?null:(d.tl.S.pts>d.tl.M.pts?'S':'M');
+  const bdd=d.bd?new Date(dn(d.bd.day)*864e5):null;
+  $('#yoHost').innerHTML='<div class="yo" role="dialog" aria-modal="true" aria-label="Jaaroverzicht '+y+'"><div class="in3">'
+   +'<div class="bar"><h2>'+y+' in klusjes</h2><button class="btn" data-yo="close">Sluiten</button></div>'
+   +'<div class="slide c1"><h3>Samen</h3><div class="huge">'+nl(d.n)+(d.n===1?' klusje':' klusjes')+'</div><p>Goed voor '+nl(d.tl.S.pts+d.tl.M.pts)+' punten. Het huis is jullie dankbaar.</p></div>'
+   +pp('S')+pp('M')
+   +'<div class="slide"><h3>Maanden gewonnen</h3><div class="huge">'+d.wins.S+' – '+d.wins.M+'</div><p>Sten tegen Mats.'+(d.busy?' Drukste maand: '+MONTHS[d.busy.m]+' met '+nl(d.busy.tot)+' punten.':'')+'</p></div>'
+   +(d.bd?'<div class="slide c1"><h3>Beste dag</h3><div class="huge">'+nl(d.bd.pts)+' punten</div><p>'+NAMES[d.bd.p]+' op '+bdd.getUTCDate()+' '+MONTHS[bdd.getUTCMonth()]+'.'+(d.st?' Langste reeks: '+NAMES[d.st.p]+', '+d.st.n+' dagen op rij.':'')+'</p></div>':'')
+   +'<div class="slide"><h3>Nieuwe badges</h3>'+P.map(p=>'<p>'+NAMES[p]+': '+(d.bad[p].length?d.bad[p].length+'</p><div class="emos">'+d.bad[p].join(' ')+'</div>':'nog geen</p>')).join('')+'</div>'
+   +'<div class="slide '+(W==='S'?'c2':W==='M'?'c3':'c1')+'"><h3>En de jaarwinnaar is…</h3><div class="huge">'+(W?'🏆 '+NAMES[W]:'Gelijkspel!')+'</div><p>'+(W?nl(Math.abs(d.tl.S.pts-d.tl.M.pts))+' punten verschil. ':'')+'Op naar '+(+y+1)+'!</p></div>'
+   +'</div></div>';
+  document.body.style.overflow='hidden';
+}
+function closeYear(){$('#yoHost').innerHTML='';document.body.style.overflow=''}
+
+/* ---------- renderen ---------- */
+let view='home';
+function renderHeader(){
+  const d=new Date(),ym=today().slice(0,7);
+  $('#hDate').textContent=DAYS[d.getDay()]+' '+d.getDate()+' '+MONTHS[d.getMonth()];
+  $('#hTitle').textContent={home:'Klusjesduel',scores:'Scores',prijzen:'Prijzen',taken:'Taken',sync:'Synchroniseren'}[view];
+  const tr=trophies();
+  $('#hTS').textContent=tr.S.length?' 🏆'+tr.S.length:'';
+  $('#hTM').textContent=tr.M.length?'🏆'+tr.M.length+' ':'';
+  $('#duelBox').hidden=view!=='home';
+  const tl=tally(day=>day.startsWith(ym));
+  $('#hS').textContent=nl(tl.S.pts);$('#hM').textContent=nl(tl.M.pts);
+  const tot=tl.S.pts+tl.M.pts;$('#hTug').style.width=(tot?tl.S.pts/tot*100:50)+'%';
+  $('#hMonth').textContent='Stand '+MONTHS[d.getMonth()];
+  $('#hLead').textContent=leadText(tl.S.pts,tl.M.pts,'Wie begint?');
+}
+
+function renderHome(){
+  const td=today(),T=dn(td),dm=doneMap(),ld=lastDone(),items=[],early=[],soon=[],need=[],once=[];
+  for(const t of liveTasks()){
+    const k=kindOf(t);
+    if(k==='need'){const key=t.id+'|'+td;need.push({t,key,r:S.done[key]});continue}
+    if(k==='once'){
+      if(T<dn(t.start)){soon.push({t,next:dn(t.start)});continue}
+      const key=t.id+'|'+ONCE_D,r=S.done[key];
+      if(!isOn(r))once.push({t,key,r,done:false});
+      else if(dayOfMs(lastOn(r))===td)once.push({t,key,r,done:true});
+      continue;
+    }
+    const o=occ(t,T),ea=earlyDays(t);
+    // Volgende deadline al binnen het "eerder"-venster? Dan mag hij nu voor 50% gedaan worden.
+    const tryEarly=next=>{
+      if(!(ea>0&&next-T<=ea))return false;
+      const key=t.id+'|'+ds(next),r=S.done[key];
+      if(!isRes(r))early.push({t,key,next,r,done:false});
+      else if(isOn(r)&&dayOfMs(lastOn(r))===td)early.push({t,key,next,r,done:true});
+      else soon.push({t,next:next+t.every});
+      return true;
+    };
+    if(!o.active){if(!tryEarly(o.next))soon.push({t,next:o.next});continue}
+    const r=S.done[o.key];
+    if(!isRes(r))items.push({t,key:o.key,r,st:'open',f:firstOpen(t,o,dm)});
+    else if(dayOfMs(lastRes(r))===td)items.push({t,key:o.key,r,st:isOn(r)?'done':'skip',f:firstOpen(t,o,dm)});
+    else if(!tryEarly(o.next))soon.push({t,next:o.next});
+  }
+  const byTitle=(a,b)=>a.t.title.localeCompare(b.t.title,'nl');
+  items.sort((a,b)=>(a.f-b.f)||byTitle(a,b));
+  early.sort((a,b)=>(a.next-b.next)||byTitle(a,b));
+  need.sort(byTitle);once.sort(byTitle);
+  const left=items.filter(x=>x.st==='open').length;
+  $('#todoN').textContent=left+' te gaan';
+  const cks=(t,key,r,half)=>P.map(p=>'<button class="ck '+p.toLowerCase()+'" role="checkbox" aria-checked="'+!!(r&&r[p][0])+'" data-k="'+esc(key)+'" data-p="'+p+'"'+(half?' data-half="1"':'')+' aria-label="'+NAMES[p]+' heeft '+esc(t.title)+' gedaan">'+p+'</button>').join('');
+  const card=(t,cls,meta,c)=>'<li class="card task'+cls+'"><div class="ic" aria-hidden="true">'+esc(t.icon)+'</div><div><div class="ttl">'+escT(t.title)+'</div><div class="meta">'+meta+'</div></div><div class="who">'+c+'</div></li>';
+  const pb=n=>'<b>'+n+' punten</b> ';
+  $('#todo').innerHTML=items.map(({t,key,r,st,f})=>{
+    if(st==='done')return card(t,' done',pb(r.p)+'· gedaan!',cks(t,key,r,false));
+    if(st==='skip')return card(t,' done','<b>Niet nodig</b> · geen punten','<button class="bk" data-skip="'+esc(key)+'" aria-label="'+esc(t.title)+' toch terugzetten">Terug</button>');
+    const age=T-f;
+    return card(t,' '+urg(age),pb(t.pts)+'<span class="due">'+ageLabel(age)+'</span> <button class="skip" data-skip="'+esc(key)+'" aria-label="'+esc(t.title)+' is niet nodig">niet nodig</button>',cks(t,key,r,false));
+  }).join('');
+  $('#onceBox').innerHTML=once.length?'<h2>Eenmalige klussen <span class="badge">'+once.filter(x=>!x.done).length+'</span></h2><ul class="cards">'+once.map(({t,key,r,done})=>
+    card(t,done?' done':'',done?pb(r.p)+'· gedaan, en weg ermee! 🎉':pb(t.pts)+'· eenmalig',cks(t,key,r,false))).join('')+'</ul>':'';
+  $('#earlyD').hidden=!early.length;
+  $('#earlyN').textContent=early.filter(x=>!x.done).length;
+  $('#early').innerHTML=early.map(({t,key,next,r,done})=>
+    card(t,' ea'+(done?' done':''),done?pb(r.p)+'· gedaan!':pb(Math.round(t.pts/2))+'· deadline '+fmtDay(next,T),cks(t,key,r,true))).join('');
+  $('#needD').hidden=!need.length;
+  $('#needN').textContent=need.length;
+  $('#need').innerHTML=need.map(({t,key,r})=>{
+    const on=isOn(r),l=ld[t.id];
+    return card(t,on?' done':'',pb(t.pts)+'· '+(on?'vandaag gedaan!':l?'laatst '+NAMES[l.p]+', '+agoLabel(l.u,T):'nog nooit gedaan'),cks(t,key,r,false));
+  }).join('');
+  const n=new Date();let by=null;
+  if(n.getMonth()===11&&n.getDate()===31)by=n.getFullYear();else if(n.getMonth()===0&&n.getDate()<=14)by=n.getFullYear()-1;
+  $('#yearBanner').innerHTML=by&&yearHasData(by)?'<button class="card banner" data-year="'+by+'"><span class="e" aria-hidden="true">🎆</span><span>Het jaaroverzicht van '+by+' staat klaar! Tik om te kijken.</span></button>':'';
+  let note='';
+  if(!liveTasks().length)note='<div class="card note"><div class="big">🧽</div>Nog geen taken!<p>Begin met jullie eigen takenlijst ('+STARTER.length+' taken). Doe dit op één telefoon en stuur het daarna via Sync naar de ander.</p><div class="btns"><button class="btn wide" data-act="starter">Start met onze taken</button><a class="btn ghost wide" href="#taken">Zelf taken maken</a></div></div>';
+  else if(!items.length)note='<div class="card note"><div class="big">😎</div>Geen vaste klusjes vandaag.<p>Lekker chillen, of pak iets van hieronder.</p></div>';
+  else if(!left)note='<div class="card note" style="margin-top:12px"><div class="big">🎉</div>Alles gedaan voor vandaag!</div>';
+  $('#homeNote').innerHTML=note;
+  soon.sort((a,b)=>a.next-b.next||a.t.title.localeCompare(b.t.title,'nl'));
+  $('#soonBox').hidden=!soon.length;
+  $('#soonN').textContent=soon.length;
+  $('#soon').innerHTML=soon.map(({t,next})=>'<li><span class="e" aria-hidden="true">'+esc(t.icon)+'</span><span>'+escT(t.title)+'</span><span class="w">'+fmtDay(next,T)+'</span></li>').join('');
+  const fs=facts();
+  $('#fact').innerHTML=fs.length?(()=>{const f=fs[T%fs.length];return '<div class="card fact"><span class="e" aria-hidden="true">'+esc(f[0])+'</span><div><small>Weetje</small><span>'+esc(f[1])+'</span></div></div>'})():'';
+}
+
+const sc={mode:'m',off:0};
+function period(){
+  const now=new Date();
+  if(sc.mode==='m'){const d=new Date(now.getFullYear(),now.getMonth()+sc.off,1),y=d.getFullYear(),m=d.getMonth(),pre=y+'-'+pad(m+1);
+    return {label:MONTHS[m]+' '+y,test:day=>day.startsWith(pre),key:pre}}
+  if(sc.mode==='y'){const y=now.getFullYear()+sc.off;return {label:String(y),test:day=>day.startsWith(y+'-'),key:String(y),y}}
+  return {label:'Sinds het begin',test:()=>true};
+}
+function renderScores(){
+  const pr=period(),tl=tally(pr.test);
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===sc.mode));
+  $('#perLbl').textContent=pr.label;
+  const showNav=sc.mode!=='a';
+  $('#perPrev').hidden=$('#perNext').hidden=!showNav;
+  const ch=allChecks(),first=ch.length?dayOfMs(Math.min(...ch.map(c=>c.u))):today();
+  $('#perPrev').disabled=!pr.key||pr.key<=first.slice(0,pr.key.length);
+  $('#perNext').disabled=sc.off>=0;
+  const lead=tl.S.pts===tl.M.pts?null:(tl.S.pts>tl.M.pts?'S':'M');
+  $('#vsBig').innerHTML=P.map(p=>'<div class="card sc '+p.toLowerCase()+'">'+(lead===p?'<span class="crown" aria-label="Aan kop">👑</span>':'')+'<div class="av">'+p+'</div><div class="nm">'+NAMES[p]+'</div><div class="big">'+nl(tl[p].pts)+'</div><div class="lbl">punten · '+tl[p].n+(tl[p].n===1?' klus':' klusjes')+'</div></div>').join('');
+  const tot=tl.S.pts+tl.M.pts;$('#sTug').style.width=(tot?tl.S.pts/tot*100:50)+'%';
+  $('#sLead').textContent=leadText(tl.S.pts,tl.M.pts,'Nog geen punten in deze periode.');
+  // maandwinnaars (jaar)
+  let mh='';
+  if(sc.mode==='y'){
+    const now=new Date(),last=pr.y<now.getFullYear()?11:pr.y>now.getFullYear()?-1:now.getMonth();
+    const fy=+first.slice(0,4),startM=!ch.length?12:pr.y===fy?+first.slice(5,7)-1:pr.y>fy?0:12;
+    const rows=[];
+    for(let m=startM;m<=last;m++){const pre=pr.y+'-'+pad(m+1),x=tally(day=>day.startsWith(pre));
+      const w=x.S.pts===x.M.pts?(x.S.pts?'=':'–'):(x.S.pts>x.M.pts?'S':'M');
+      rows.push('<tr><td>'+MONTHS[m]+'</td><td class="n'+(w==='S'?' hi s':'')+'">'+nl(x.S.pts)+'</td><td class="n'+(w==='M'?' hi m':'')+'">'+nl(x.M.pts)+'</td><td class="w">'+(w==='S'||w==='M'?'<span class="hi '+w.toLowerCase()+'">👑'+w+'</span>':w)+'</td></tr>')}
+    if(rows.length)mh='<h2>Maandwinnaars</h2><div class="card box"><table class="t"><thead><tr><th>Maand</th><th class="n">Sten</th><th class="n">Mats</th><th class="w"></th></tr></thead><tbody>'+rows.join('')+'</tbody></table></div>';
+  }
+  $('#monthsBox').innerHTML=mh;
+  // wie deed wat
+  const ids=Object.keys(tl.task).sort((a,b)=>(tl.task[b].S+tl.task[b].M)-(tl.task[a].S+tl.task[a].M));
+  $('#whoBox').innerHTML=ids.length?'<div class="card box"><table class="t"><thead><tr><th>Klus</th><th class="n">Sten</th><th class="n">Mats</th></tr></thead><tbody>'+ids.map(id=>{const x=tl.task[id],t=S.tasks[id]||{title:'Onbekende klus',icon:'⭐'};
+    return '<tr><td>'+esc(t.icon)+' '+esc(t.title)+'</td><td class="n'+(x.S>x.M?' hi s':'')+'">'+x.S+'×</td><td class="n'+(x.M>x.S?' hi m':'')+'">'+x.M+'×</td></tr>'}).join('')+'</tbody></table></div>':'<p class="muted">Nog niks gedaan in deze periode.</p>';
+  // laatst gedaan
+  const rec=ch.filter(c=>pr.test(dayOfMs(c.u))).sort((a,b)=>b.u-a.u).slice(0,8),T=dn(today());
+  $('#recentBox').innerHTML=rec.length?'<div class="card box"><ul class="mini" style="margin:0">'+rec.map(c=>{const t=S.tasks[c.t]||{title:'Onbekende klus',icon:'⭐'};
+    return '<li><span class="e" aria-hidden="true">'+esc(t.icon)+'</span><span><span class="hi '+c.p.toLowerCase()+'">'+NAMES[c.p]+'</span> · '+esc(t.title)+'</span><span class="w">'+fmtDay(dn(dayOfMs(c.u)),T)+'</span></li>'}).join('')+'</ul></div>':'<p class="muted">Hier zie je straks de laatste klusjes.</p>';
+  const fs=facts();
+  $('#factList').innerHTML=fs.length?fs.map(f=>'<li class="card"><span class="e" aria-hidden="true">'+esc(f[0])+'</span><span>'+esc(f[1])+'</span></li>').join(''):'<li class="card"><span class="e">💡</span><span>Weetjes verschijnen zodra jullie klusjes afvinken.</span></li>';
+}
+
+function renderTasks(){
+  const T=dn(today()),dm=doneMap(),ld=lastDone(),all=liveTasks();
+  const byT=(a,b)=>a.title.localeCompare(b.title,'nl'),onceDone=t=>isOn(S.done[t.id+'|'+ONCE_D])?1:0;
+  $('#taskN').textContent=all.length;
+  const row=(t,meta)=>'<li><button class="trow" data-edit="'+esc(t.id)+'"><span class="ic" aria-hidden="true">'+esc(t.icon)+'</span><span><span class="ttl" style="display:block">'+escT(t.title)+'</span><span class="meta" style="display:block"><b>'+t.pts+' punten</b> · '+meta+'</span></span><span class="pen">Wijzig</span></button></li>';
+  const grp=(h,list,fn)=>list.length?'<h3 class="sub">'+h+' <span class="badge">'+list.length+'</span></h3><ul class="cards">'+list.map(t=>row(t,fn(t))).join('')+'</ul>':'';
+  const repMeta=t=>{
+    const o=occ(t,T),ea=earlyDays(t);let nx;
+    if(!o.active)nx='eerste deadline '+fmtDay(o.next,T);
+    else nx=isRes(S.done[o.key])?'volgende deadline '+fmtDay(o.next,T):ageLabel(T-firstOpen(t,o,dm));
+    return everyLabel(t.every)+(ea?' · '+eaLabel(ea)+' eerder mag':'')+' · '+nx;
+  };
+  const needMeta=t=>{const l=ld[t.id];return 'zonder deadline · '+(l?'laatst '+NAMES[l.p]+', '+agoLabel(l.u,T):'nog nooit gedaan')};
+  const onceMeta=t=>{
+    const r=S.done[t.id+'|'+ONCE_D];
+    if(isOn(r))return 'eenmalig · gedaan door '+P.filter(p=>r[p][0]).map(p=>NAMES[p]).join(' en ')+' ✓';
+    return 'eenmalig · '+(dn(t.start)>T?'vanaf '+fmtDay(dn(t.start),T):'nog te doen');
+  };
+  const rep=all.filter(t=>kindOf(t)==='rep').sort((a,b)=>a.every-b.every||byT(a,b));
+  const need=all.filter(t=>kindOf(t)==='need').sort(byT);
+  const once=all.filter(t=>kindOf(t)==='once').sort((a,b)=>onceDone(a)-onceDone(b)||byT(a,b));
+  $('#taskList').innerHTML=all.length?grp('Vast ritme',rep,repMeta)+grp('Als het nodig is',need,needMeta)+grp('Eenmalig',once,onceMeta)
+    :'<div class="card note"><div class="big">📋</div>Nog geen taken.<p>Begin met jullie vaste takenlijst, of tik op “Nieuwe taak”.</p></div>';
+  const miss=STARTER.filter(s=>!S.tasks[s[0]]).length;
+  $('#starterBox').innerHTML=miss?'<button class="btn '+(all.length?'ghost ':'')+'wide" data-act="starter">'+(miss===STARTER.length?'Start met onze taken ('+miss+')':'Ontbrekende taken uit onze lijst toevoegen ('+miss+')')+'</button>':'';
+}
+
+let packed=null;
+function renderSync(){
+  const n=Object.values(S.done).filter(isOn).length;
+  $('#syncStats').innerHTML='<div class="stat"><span>Taken</span><span>'+liveTasks().length+'</span></div><div class="stat"><span>Afgevinkte klusjes</span><span>'+nl(n)+'</span></div><div class="stat"><span>Laatst geïmporteerd</span><span>'+(S.lastSync?(()=>{const d=new Date(S.lastSync);return DAY2[d.getDay()]+' '+d.getDate()+' '+MON3[d.getMonth()]+', '+pad(d.getHours())+':'+pad(d.getMinutes())})():'nog nooit')+'</span></div>';
+  if(view==='sync'&&!packed)packText().then(t=>{packed=t});
+}
+
+let bp='S';
+function renderPrizes(){
+  const tr=trophies(),nowM=new Date().getMonth();
+  $('#shelf').innerHTML=P.map(p=>{
+    const ys=tr[p].filter(x=>x.type==='y').reverse(),ms=tr[p].filter(x=>x.type==='m').reverse();
+    const cups=ys.map(x=>'<div class="cup y"><span class="e" aria-hidden="true">🏆</span><span>Jaarwinnaar '+x.y+'</span></div>').join('')
+      +ms.map(x=>{const a=x.ym.split('-');return '<div class="cup"><span class="e" aria-hidden="true">🥇</span><span>'+MON3[+a[1]-1]+' \''+a[0].slice(2)+'</span></div>'}).join('');
+    return '<div class="card"><h3><span class="av">'+p+'</span>'+NAMES[p]+'</h3><div class="cups">'+(cups||'<span class="empty">Nog leeg</span>')+'</div></div>';
+  }).join('');
+  $('#shelf').querySelectorAll('.card').forEach((c,i)=>c.classList.add(P[i].toLowerCase()));
+  $('#shelfNote').textContent='De winnaar van elke maand krijgt een medaille, de jaarwinnaar een beker. De medaille van '+MONTHS[nowM]+' wordt uitgereikt op 1 '+MONTHS[(nowM+1)%12]+'.';
+  const cy=String(new Date().getFullYear()),years=[...new Set(allChecks().map(c=>dayOfMs(c.u).slice(0,4)))];
+  if(!years.includes(cy))years.push(cy);
+  years.sort().reverse();
+  $('#yearBox').innerHTML=years.map(y=>yearOpen(y)
+    ?'<button class="card yrbtn" data-year="'+y+'"><span class="e" aria-hidden="true">🎆</span><span>Bekijk '+y+' in klusjes</span></button>'
+    :'<div class="card yrbtn" style="opacity:.75"><span class="e" aria-hidden="true">🔒</span><span>Het jaaroverzicht van '+y+' gaat open op 31 december.</span></div>').join('');
+  const st={S:badgeState('S'),M:badgeState('M')};
+  document.querySelectorAll('[data-bp]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.bp===bp);b.textContent=NAMES[b.dataset.bp]+' · '+Object.keys(st[b.dataset.bp].got).length+'/'+BADGES.length});
+  const s=st[bp];
+  $('#badgeGrid').innerHTML=BADGES.map(([id,e,name,desc,k,v])=>{
+    const g=s.got[id];let sub=desc;
+    if(g){const d=new Date(g);sub+=' · '+d.getDate()+' '+MON3[d.getMonth()]+' \''+String(d.getFullYear()).slice(2)}
+    else if(v>1&&s.prog[k]!=null)sub+=' · '+nl(Math.min(s.prog[k],v))+'/'+nl(v);
+    return '<div class="card bdg'+(g?'':' off')+'"><span class="e" aria-hidden="true">'+e+'</span><span><b>'+name+'</b><small>'+sub+'</small></span></div>';
+  }).join('');
+}
+
+function render(){renderHeader();renderHome();renderScores();renderPrizes();renderTasks();renderSync()}
+
+/* ---------- effecten ---------- */
+let toastT;
+function toast(msg,ms){const el=$('#toast');el.textContent=msg;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},ms||2600)}
+function burst(el,p,pts){
+  const b=el.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2;
+  const plus=document.createElement('div');plus.className='plus';plus.textContent='+'+pts;
+  plus.style.left=(x-20)+'px';plus.style.top=(y-44)+'px';plus.style.color=p==='S'?'var(--s)':'var(--m)';
+  document.body.appendChild(plus);setTimeout(()=>plus.remove(),1000);
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const cols=['#FFD23F',p==='S'?'#2F6BFF':'#139A4F','#1C1B2E','#ffffff'];
+  for(let i=0;i<16;i++){const c=document.createElement('i'),a=Math.random()*Math.PI*2,d=40+Math.random()*60;c.className='cf';
+    c.style.cssText='left:'+x+'px;top:'+y+'px;background:'+cols[i%4]+';--x:'+(Math.cos(a)*d).toFixed(1)+'px;--y:'+(Math.sin(a)*d-24).toFixed(1)+'px;--r:'+Math.round(Math.random()*540-270)+'deg';
+    document.body.appendChild(c);setTimeout(()=>c.remove(),950)}
+}
+
+/* ---------- taak-editor ---------- */
+let ed=null,delArmed=false;
+function openEditor(id){
+  const t=id?S.tasks[id]:null;
+  ed=t?{id:t.id,icon:t.icon,title:t.title,pts:t.pts,every:t.every,start:t.start,early:t.early||0,kind:kindOf(t)}:{id:null,icon:'🧹',title:'',pts:10,every:7,start:today(),early:0,kind:'rep'};
+  delArmed=false;
+  $('#sheetHost').innerHTML='<div class="sheet-bg" id="sheetBg"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="edH">'
+   +'<h2 id="edH" style="margin-top:0">'+(t?'Taak wijzigen':'Nieuwe taak')+'</h2>'
+   +'<label class="l" for="edTitle">Naam</label><input class="in" id="edTitle" maxlength="60" placeholder="Bijv. Afwassen" autocomplete="off">'
+   +'<div class="l" id="edIcL">Icoon</div><div class="emo" role="radiogroup" aria-labelledby="edIcL">'+EMOJIS.map(e=>'<button type="button" role="radio" data-emo="'+e+'">'+e+'</button>').join('')+'</div>'
+   +'<div class="l" id="edKiL">Soort taak</div><div class="chips" role="radiogroup" aria-labelledby="edKiL">'+KINDS.map(x=>'<button type="button" class="chip" role="radio" data-kind="'+x[0]+'">'+x[1]+'</button>').join('')+'</div><p class="tip" id="edKiTip" style="margin-top:8px"></p>'
+   +'<div class="l" id="edPtL">Punten</div><div class="chips" role="radiogroup" aria-labelledby="edPtL">'+PTS.map(n=>'<button type="button" class="chip" role="radio" data-pts="'+n+'">'+n+'</button>').join('')+'</div>'
+   +'<div class="row2"><label for="edPts">Of zelf kiezen:</label><input class="in sm" type="number" id="edPts" min="1" max="500" inputmode="numeric"> punten</div>'
+   +'<div id="edRep"><div class="l" id="edEvL">Hoe vaak?</div><div class="chips" role="radiogroup" aria-labelledby="edEvL">'+EVERY.map(x=>'<button type="button" class="chip" role="radio" data-every="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>'
+   +'<div class="row2"><label for="edEvery">Elke</label><input class="in sm" type="number" id="edEvery" min="1" max="365" inputmode="numeric"> dagen</div>'
+   +'<div class="l" id="edEaL">Mag hij eerder gedaan worden? <span class="muted">(voor 50% van de punten)</span></div><div class="chips" role="radiogroup" aria-labelledby="edEaL">'+EARLYOPT.map(x=>'<button type="button" class="chip" role="radio" data-ea="'+x[0]+'">'+x[1]+'</button>').join('')+'</div></div>'
+   +'<div id="edDate"><label class="l" for="edStart" id="edStartL">Eerste deadline</label><input class="in" type="date" id="edStart"></div>'
+   +'<p class="err" id="edErr" role="alert"></p>'
+   +'<div class="acts"><button type="button" class="btn ghost" data-ed="cancel">Annuleren</button><button type="button" class="btn" data-ed="save">Opslaan</button></div>'
+   +(t?'<div style="margin-top:14px"><button type="button" class="btn danger wide" data-ed="del">Taak verwijderen</button></div>':'')
+   +'</div></div>';
+  $('#edTitle').value=ed.title;$('#edStart').value=ed.start;
+  syncEd();
+  setTimeout(()=>{if(!t)$('#edTitle').focus()},50);
+}
+function syncEd(){
+  document.querySelectorAll('[data-emo]').forEach(b=>b.setAttribute('aria-checked',b.dataset.emo===ed.icon));
+  document.querySelectorAll('[data-pts]').forEach(b=>b.setAttribute('aria-checked',+b.dataset.pts===ed.pts));
+  document.querySelectorAll('[data-every]').forEach(b=>b.setAttribute('aria-checked',+b.dataset.every===ed.every));
+  document.querySelectorAll('[data-ea]').forEach(b=>b.setAttribute('aria-checked',+b.dataset.ea===ed.early));
+  document.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-checked',b.dataset.kind===ed.kind));
+  $('#edRep').hidden=ed.kind!=='rep';$('#edDate').hidden=ed.kind==='need';
+  $('#edStartL').textContent=ed.kind==='once'?'Vanaf wanneer?':'Eerste deadline';
+  $('#edKiTip').textContent=KINDTIP[ed.kind];
+  if(+$('#edPts').value!==ed.pts)$('#edPts').value=ed.pts;
+  if(+$('#edEvery').value!==ed.every)$('#edEvery').value=ed.every;
+}
+function closeEditor(){$('#sheetHost').innerHTML='';ed=null}
+function saveEditor(){
+  const k=ed.kind,title=$('#edTitle').value.trim(),pts=Math.round(+$('#edPts').value);
+  const every=k==='rep'?Math.round(+$('#edEvery').value):1,early=k==='rep'?ed.early||0:0;
+  const start=k==='need'?(/^\d{4}-\d{2}-\d{2}$/.test(ed.start)?ed.start:today()):$('#edStart').value;
+  const err=m=>{$('#edErr').textContent=m};
+  if(!title)return err('Geef de taak een naam.');
+  if(!(pts>=1&&pts<=500))return err('Kies 1 tot 500 punten.');
+  if(!(every>=1&&every<=365))return err('Kies elke 1 tot 365 dagen.');
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(start))return err(k==='once'?'Kies vanaf wanneer de klus mag.':'Kies een datum voor de eerste deadline.');
+  if(early>0&&early>=every)return err('Een taak die '+everyLabel(every)+' moet, kan niet '+eaLabel(early)+' eerder.');
+  const id=ed.id||uid();
+  S.tasks[id]={id,icon:ed.icon,title,pts,kind:k,every,start,early,u:Date.now(),del:false};
+  const isNew=!ed.id;
+  save();closeEditor();render();toast(isNew?'Taak toegevoegd!':'Taak opgeslagen');
+}
+// Zet onze vaste takenlijst klaar. Eerste deadlines worden over de komende weken verspreid,
+// zodat niet alles op dag één tegelijk moet.
+function addStarter(){
+  const now=Date.now(),T=dn(today());let n=0;
+  for(const [id,icon,title,pts,kind,every,early,off] of STARTER)if(!S.tasks[id]){
+    S.tasks[id]={id,icon,title,pts,kind,every:every||1,start:ds(T+(off||0)),early:early||0,u:now,del:false};n++;
+  }
+  save();render();toast(n+(n===1?' taak':' taken')+' toegevoegd! Stuur ze via Sync naar je broer.',4000);
+}
+
+/* ---------- synchroniseren ---------- */
+const exportObj=()=>({app:'klusjesduel',v:1,at:Date.now(),tasks:Object.values(S.tasks),done:Object.values(S.done)});
+async function packText(){
+  const json=JSON.stringify(exportObj());
+  if(window.CompressionStream){try{
+    const cs=new Blob([json]).stream().pipeThrough(new CompressionStream('gzip'));
+    const buf=new Uint8Array(await new Response(cs).arrayBuffer());let bin='';
+    for(let i=0;i<buf.length;i+=0x8000)bin+=String.fromCharCode.apply(null,buf.subarray(i,i+0x8000));
+    return 'KD1:'+btoa(bin);
+  }catch(e){}}
+  return json;
+}
+async function unpackText(txt){
+  txt=txt.trim();
+  if(txt.startsWith('KD1:')){
+    const bin=atob(txt.slice(4).replace(/\s+/g,'')),u8=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+    const st=new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return JSON.parse(await new Response(st).text());
+  }
+  return JSON.parse(txt);
+}
+const okId=s=>typeof s==='string'&&/^[\w-]{1,40}$/.test(s);
+const okDate=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s);
+const okNum=(n,a,b)=>typeof n==='number'&&isFinite(n)&&n>=a&&n<=b;
+const okFlag=f=>Array.isArray(f)&&(f[0]===0||f[0]===1)&&okNum(f[1],0,1e15);
+function cleanTask(t){
+  if(!t||!okId(t.id)||typeof t.title!=='string'||typeof t.icon!=='string'||!okNum(t.pts,0,10000)||!okNum(t.every,1,3650)||!okDate(t.start)||!okNum(t.u,0,1e15))return null;
+  return {id:t.id,icon:t.icon.slice(0,16),title:t.title.slice(0,60),pts:Math.round(t.pts),kind:kindOf(t),every:Math.round(t.every),start:t.start,early:okNum(t.early,0,30)?Math.round(t.early):0,u:t.u,del:!!t.del};
+}
+function cleanRec(r){
+  if(!r||!okId(r.t)||!okDate(r.d)||!okNum(r.p,0,10000)||!okFlag(r.S)||!okFlag(r.M))return null;
+  return {t:r.t,d:r.d,p:r.p,S:[r.S[0],r.S[1]],M:[r.M[0],r.M[1]],X:okFlag(r.X)?[r.X[0],r.X[1]]:[0,0]};
+}
+const newerT=(a,b)=>a.u>b.u||(a.u===b.u&&JSON.stringify(a)>JSON.stringify(b));
+const newerF=(a,b)=>a[1]>b[1]||(a[1]===b[1]&&a[0]>b[0]);
+function merge(data){
+  let tasks=0,checks=0;
+  for(const x of data.tasks){const t=cleanTask(x);if(!t)continue;const c=S.tasks[t.id];
+    if(!c||newerT(t,c)){S.tasks[t.id]=t;tasks++}}
+  for(const x of data.done){const r=cleanRec(x);if(!r)continue;const k=r.t+'|'+r.d,c=S.done[k];
+    if(!c){S.done[k]=r;if(isRes(r))checks++;continue}
+    let ch=false;for(const p of ['S','M','X'])if(newerF(r[p],c[p])){if(c[p][0]!==r[p][0])ch=true;c[p]=r[p]}
+    c.p=Math.max(c.p,r.p);if(ch)checks++}
+  return {tasks,checks};
+}
+async function doImport(txt){
+  const msg=(m,bad)=>{const el=$('#syncMsg');el.textContent=m;el.className='msg'+(bad?' bad':'')};
+  let data;
+  try{data=await unpackText(txt)}catch(e){return msg('Dit lijkt geen Klusjesduel-bestand. Laat het opnieuw versturen.',true)}
+  if(!data||data.app!=='klusjesduel'||!Array.isArray(data.tasks)||!Array.isArray(data.done))return msg('Dit lijkt geen Klusjesduel-bestand. Laat het opnieuw versturen.',true);
+  const r=merge(data);S.lastSync=Date.now();save();render();
+  msg(r.tasks||r.checks?'Gelukt! '+r.tasks+(r.tasks===1?' taak':' taken')+' en '+r.checks+(r.checks===1?' afvinking':' afvinkingen')+' bijgewerkt.':'Gelukt! Alles was al hetzelfde 👍');
+}
+async function shareExport(){
+  const json=JSON.stringify(exportObj()),name='klusjesduel-'+today()+'.txt';
+  try{
+    const file=new File([json],name,{type:'text/plain'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Klusjesduel'});toast('Verstuurd!');return}
+  }catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'text/plain'}));a.download=name;
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
+  toast('Bestand opgeslagen in je downloads');
+}
+function copyExport(){
+  const txt=packed||JSON.stringify(exportObj()),out=$('#copyOut');
+  const manual=()=>{out.hidden=false;out.value=txt;out.focus();out.select();toast('Selecteer en kopieer de tekst hieronder')};
+  try{navigator.clipboard.writeText(txt).then(()=>toast('Gekopieerd! Plak het in een berichtje aan je broer.'),manual)}catch(e){manual()}
+}
+
+/* ---------- navigatie & events ---------- */
+const VIEWS=['home','scores','prijzen','taken','sync'];
+function route(){
+  const v=location.hash.slice(1);view=VIEWS.includes(v)?v:'home';
+  for(const x of VIEWS)$('#v-'+x).hidden=x!==view;
+  document.querySelectorAll('nav.tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+view?'page':'false'));
+  render();window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+
+document.addEventListener('click',e=>{
+  const ck=e.target.closest('.ck');if(ck)return toggle(ck);
+  const sk=e.target.closest('[data-skip]');if(sk)return toggleSkip(sk.dataset.skip);
+  if(e.target.closest('[data-act="starter"]'))return addStarter();
+  const edb=e.target.closest('[data-edit]');if(edb)return openEditor(edb.dataset.edit);
+  const sb=e.target.closest('[data-mode]');if(sb){sc.mode=sb.dataset.mode;sc.off=0;return renderScores()}
+  const bb=e.target.closest('[data-bp]');if(bb){bp=bb.dataset.bp;return renderPrizes()}
+  const yb=e.target.closest('[data-year]');if(yb)return openYear(yb.dataset.year);
+  if(e.target.closest('[data-yo="close"]'))return closeYear();
+  if(ed){
+    if(e.target.id==='sheetBg')return closeEditor();
+    const em=e.target.closest('[data-emo]');if(em){ed.icon=em.dataset.emo;return syncEd()}
+    const pt=e.target.closest('[data-pts]');if(pt){ed.pts=+pt.dataset.pts;return syncEd()}
+    const ev=e.target.closest('[data-every]');if(ev){ed.every=+ev.dataset.every;return syncEd()}
+    const ea=e.target.closest('[data-ea]');if(ea){ed.early=+ea.dataset.ea;return syncEd()}
+    const ki=e.target.closest('[data-kind]');if(ki){ed.kind=ki.dataset.kind;return syncEd()}
+    const a=e.target.closest('[data-ed]');if(!a)return;
+    if(a.dataset.ed==='cancel')return closeEditor();
+    if(a.dataset.ed==='save')return saveEditor();
+    if(a.dataset.ed==='del'){
+      if(!delArmed){delArmed=true;a.textContent='Zeker weten? Tik nog een keer';return}
+      const t=S.tasks[ed.id];if(t){S.tasks[ed.id]={...t,del:true,u:Date.now()};save()}
+      closeEditor();render();toast('Taak verwijderd. Verdiende punten blijven staan.');
+    }
+  }
+});
+document.addEventListener('input',e=>{
+  if(!ed)return;
+  if(e.target.id==='edPts'){ed.pts=Math.round(+e.target.value)||0;document.querySelectorAll('[data-pts]').forEach(b=>b.setAttribute('aria-checked',+b.dataset.pts===ed.pts))}
+  if(e.target.id==='edEvery'){ed.every=Math.round(+e.target.value)||0;document.querySelectorAll('[data-every]').forEach(b=>b.setAttribute('aria-checked',+b.dataset.every===ed.every))}
+});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(ed)closeEditor();else if($('#yoHost').firstChild)closeYear()});
+$('#addBtn').addEventListener('click',()=>openEditor(null));
+$('#perPrev').addEventListener('click',()=>{sc.off--;renderScores()});
+$('#perNext').addEventListener('click',()=>{if(sc.off<0){sc.off++;renderScores()}});
+$('#shareBtn').addEventListener('click',shareExport);
+$('#copyBtn').addEventListener('click',copyExport);
+$('#pasteBtn').addEventListener('click',()=>{const v=$('#pasteIn').value;if(v.trim())doImport(v).then(()=>{$('#pasteIn').value=''})});
+$('#fileIn').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(f){await doImport(await f.text())}e.target.value=''});
+
+// Onthoud welke uitklapblokken open staan (alleen op deze telefoon, niet in de sync).
+const UIK='klusjesduel.ui';let ui={};
+try{ui=JSON.parse(localStorage.getItem(UIK))||{}}catch(e){}
+for(const id of ['earlyD','needD','soonBox']){const d=$('#'+id);if(ui[id])d.open=true;
+  d.addEventListener('toggle',()=>{ui[id]=d.open;try{localStorage.setItem(UIK,JSON.stringify(ui))}catch(e){}})}
+
+let lastDay=today();
+const dayCheck=()=>{if(today()!==lastDay){lastDay=today();render()}};
+setInterval(dayCheck,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayCheck()});
+
+route();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>

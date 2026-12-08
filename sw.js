@@ -1,6 +1,6 @@
 // Klusjesduel service worker: zorgt dat de app offline werkt.
 // Verhoog VERSION bij elke nieuwe versie van de app.
-const VERSION = 'klusjesduel-v3';
+const VERSION = 'klusjesduel-v4';
 const FONTS = 'klusjesduel-fonts';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 

@@ -241,6 +241,7 @@ nav.tabs svg{width:24px;height:24px}
 <main class="wrap">
   <section class="view" id="v-home">
     <div id="yearBanner"></div>
+    <div id="installBox"></div>
     <h2>Vandaag <span class="badge" id="todoN">0 te gaan</span></h2>
     <ul class="cards" id="todo"></ul>
     <div id="homeNote"></div>
@@ -1003,6 +1004,11 @@ addEventListener('hashchange',route);
 document.addEventListener('click',e=>{
   const ck=e.target.closest('.ck');if(ck)return toggle(ck);
   const sk=e.target.closest('[data-skip]');if(sk)return toggleSkip(sk.dataset.skip);
+  if(e.target.closest('[data-act="install"]')&&installEvt){
+    const ev=installEvt;ev.prompt();
+    ev.userChoice.then(c=>{if(c&&c.outcome==='accepted'){installEvt=null;renderInstall()}}).catch(()=>{});
+    return;
+  }
   if(e.target.closest('[data-act="starter"]'))return addStarter();
   const edb=e.target.closest('[data-edit]');if(edb)return openEditor(edb.dataset.edit);
   const sb=e.target.closest('[data-mode]');if(sb){sc.mode=sb.dataset.mode;sc.off=0;return renderScores()}
@@ -1039,6 +1045,14 @@ $('#shareBtn').addEventListener('click',shareExport);
 $('#copyBtn').addEventListener('click',copyExport);
 $('#pasteBtn').addEventListener('click',()=>{const v=$('#pasteIn').value;if(v.trim())doImport(v).then(()=>{$('#pasteIn').value=''})});
 $('#fileIn').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(f){await doImport(await f.text())}e.target.value=''});
+
+// Installeerknop: Chrome (Android/computer) meldt met "beforeinstallprompt" dat de app op het startscherm kan.
+let installEvt=null;
+function renderInstall(){
+  $('#installBox').innerHTML=installEvt?'<button class="card banner" data-act="install"><span class="e" aria-hidden="true">📲</span><span>Zet Klusjesduel op je startscherm</span></button>':'';
+}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;renderInstall()});
+addEventListener('appinstalled',()=>{installEvt=null;renderInstall();toast('Klusjesduel staat op je startscherm! 🎉',4000)});
 
 // Onthoud welke uitklapblokken open staan (alleen op deze telefoon, niet in de sync).
 const UIK='klusjesduel.ui';let ui={};

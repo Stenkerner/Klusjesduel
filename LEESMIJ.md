@@ -54,7 +54,7 @@ De grenzen van de kleuren staan in `index.html` bij `ORANGE_TOT` en `ROOD_TOT`.
 4. Ga naar **Settings > Pages**. Kies bij "Branch" voor `main` en `/ (root)` en klik op **Save**. Na een minuutje staat de app op `https://JOUWNAAM.github.io/klusjesduel/`.
 5. Open die link op je telefoon:
    - iPhone: open hem in Safari, tik op Deel en kies **Zet op beginscherm**.
-   - Android: open hem in Chrome, tik op het menu (drie puntjes) en kies **App installeren** of **Toevoegen aan startscherm**.
+   - Android: open hem in Chrome en tik bovenaan in de app op de gele knop **Zet Klusjesduel op je startscherm**. Zie je die knop niet, tik dan op het menu (drie puntjes) en kies **App installeren** of **Toevoegen aan startscherm**. Dit werkt niet in een incognitotabblad, en ook niet als de link binnen een andere app opent (kies dan eerst **Openen in Chrome**).
 6. Open de app één keer met internet. Daarna werkt hij ook offline.
 
 Let op: de code van de app is openbaar op GitHub, maar jullie gegevens (taken, scores) staan alleen op jullie eigen telefoons.

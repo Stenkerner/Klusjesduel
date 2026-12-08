@@ -2,6 +2,8 @@
 
 Huishoud-app met puntensysteem voor Sten (blauw) en Mats (groen). Werkt offline op je telefoon. Synchroniseren gaat met de Sync-knop.
 
+De app staat online op **https://stenkerner.github.io/Klusjesduel/**
+
 ## Wat zit erin
 
 - **Vandaag**: taken waarvan de deadline is bereikt.
